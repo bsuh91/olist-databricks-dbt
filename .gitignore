@@ -1,0 +1,69 @@
+# ============================================================
+# Secrets and credentials (never commit these)
+# ============================================================
+.env
+.env.*
+!.env.example
+profiles.yml
+.databrickscfg
+*.pem
+*.key
+secrets/
+
+# ============================================================
+# Data files
+# The Olist CSVs live in the Databricks volume, not in Git
+# (geolocation alone is ~60 MB; GitHub blocks files over 100 MB).
+# dbt seeds are the one exception: small reference CSVs belong in the repo.
+# ============================================================
+*.csv
+*.parquet
+*.zip
+data/
+!dbt/seeds/*.csv
+
+# ============================================================
+# dbt
+# ============================================================
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+target/
+dbt_packages/
+logs/
+
+# Local DuckDB files, if you ever test dbt locally
+*.duckdb
+*.duckdb.wal
+
+# ============================================================
+# Python
+# ============================================================
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.ipynb_checkpoints/
+
+# ============================================================
+# Databricks
+# ============================================================
+.databricks/
+.bundle/
+
+# ============================================================
+# Editors and OS
+# ============================================================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
