@@ -23,7 +23,7 @@ targets:
     # schemas like `dev_me_bronze` instead of the fixed `raw` / `bronze` names
     # that dbt will read from later. The catalog is what isolates environments.
     workspace:
-      host: https://<your-workspace>.cloud.databricks.com # TODO: your Free Edition URL
+      host: https://dbc-258639a3-a4cf.cloud.databricks.com
     variables:
       catalog: olist_dev
 
