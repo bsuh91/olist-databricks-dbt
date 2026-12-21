@@ -1,0 +1,53 @@
+# CI/CD for the Databricks bundle.
+#   Pull request -> `bundle validate` (catches config errors before merge)
+#   Push to main -> validate + `bundle deploy` to the dev target
+#
+# Required repo secrets (Settings > Secrets and variables > Actions):
+#   DATABRICKS_HOST   e.g. https://<your-workspace>.cloud.databricks.com
+#   DATABRICKS_TOKEN  personal access token. Industry best practice is a
+#                     service principal with OAuth (DATABRICKS_CLIENT_ID /
+#                     DATABRICKS_CLIENT_SECRET); switch if your workspace allows it.
+
+name: databricks-bundle
+
+on:
+  pull_request:
+    paths:
+      - "databricks/**"
+      - ".github/workflows/databricks-bundle.yml"
+  push:
+    branches: [main]
+    paths:
+      - "databricks/**"
+      - ".github/workflows/databricks-bundle.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: databricks-bundle-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+defaults:
+  run:
+    working-directory: databricks
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle validate --target dev
+
+  deploy-dev:
+    needs: validate
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: databricks/setup-cli@main
+      - run: databricks bundle deploy --target dev

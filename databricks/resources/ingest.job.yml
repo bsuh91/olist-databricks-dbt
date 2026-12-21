@@ -1,0 +1,24 @@
+# Orchestration. Runs the bronze pipeline when new files land in the volume.
+# Later this job can gain a dbt task after the pipeline task (silver/gold).
+
+resources:
+  jobs:
+    olist_ingest:
+      name: olist_ingest
+
+      # File-arrival trigger: upload a day's files -> the pipeline runs.
+      # Starts PAUSED so nothing runs until you're ready. Unpause in the UI or
+      # set pause_status: UNPAUSED. You can always run the job manually.
+      trigger:
+        pause_status: PAUSED
+        file_arrival:
+          url: /Volumes/${var.catalog}/${resources.schemas.raw.name}/${resources.volumes.landing.name}/
+          # Wait until uploads go quiet so 9 files = 1 run, not 9.
+          wait_after_last_change_seconds: 300
+
+      max_concurrent_runs: 1
+
+      tasks:
+        - task_key: bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.olist_bronze.id}

@@ -1,0 +1,26 @@
+# Unity Catalog objects owned by this bundle.
+# The catalog itself is created once by hand (see databricks/README.md);
+# schemas and the landing volume are managed here as code.
+#
+# WARNING: `databricks bundle destroy` deletes bundle-managed schemas/volumes
+# and everything in them.
+
+resources:
+  schemas:
+    raw:
+      catalog_name: ${var.catalog}
+      name: raw
+      comment: Landing zone. Holds volumes with source files exactly as delivered.
+
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: Append-only Delta tables, one per source file, plus ingestion metadata.
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.raw.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Daily Olist drops. Layout -> <table>/load_date=YYYY-MM-DD/<file>.csv

@@ -1,0 +1,20 @@
+# Lakeflow Spark Declarative Pipeline: landing volume -> bronze streaming tables.
+# Auto Loader inside the pipeline tracks which files were already ingested,
+# so each run only picks up new daily drops (incremental + idempotent).
+# Docs: https://docs.databricks.com/aws/en/ldp/
+
+resources:
+  pipelines:
+    olist_bronze:
+      name: olist_bronze
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.bronze.name}
+      serverless: true # Free Edition is serverless-only
+      channel: CURRENT
+      root_path: ../src/bronze
+      libraries:
+        - glob:
+            include: ../src/bronze/transformations/**
+      configuration:
+        # Read in code with spark.conf.get("landing_path")
+        landing_path: /Volumes/${var.catalog}/${resources.schemas.raw.name}/${resources.volumes.landing.name}
